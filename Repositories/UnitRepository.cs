@@ -2,55 +2,50 @@
 
 namespace WebApp.Repositories {
     public class UnitRepository : IUnitRepository {
-        public static string dbFilePath = Path.Combine(Environment.CurrentDirectory, "dbUnits.db");
-        public static string connectionString = $"Data Source = {dbFilePath}";
+        private readonly AppDbContext _dbContext;
 
-        private AppDbContext dbContext = new AppDbContext();
-
-        public UnitRepository() {
-            dbContext.Database.EnsureCreated();
+        public UnitRepository(AppDbContext dbContext) {
+            _dbContext = dbContext;
         }
 
-        public bool Create(Unit e) {
-            bool isCreated = false;
-            dbContext.Units.Add(e);
-            if(dbContext.SaveChanges() == 1) {
-                isCreated = true;
-            }
-            return isCreated;
+        public bool Create(Unit unit) {
+            _dbContext.Units.Add(unit);
+            return _dbContext.SaveChanges() == 1;
         }
 
         public List<Unit> ReadAll() {
-            return dbContext.Units.ToList();
+            return _dbContext.Units.ToList();
         }
 
-        public Unit Read(int id) {
-            return dbContext.Units.Find(id) ?? new Unit();
+        public Unit? Read(int id) {
+            return _dbContext.Units.Find(id);
         }
 
-        public bool Update(Unit e) {
-            bool isUpdated = false;
-            var existing = dbContext.Units.Find(e.Id);
-            if (existing != null) {
-                existing.Name = e.Name;
-                existing.Points = e.Points;
-                existing.Image = e.Image;
-                existing.Category = e.Category;
-                existing.Rules = e.Rules;
-                if (dbContext.SaveChanges() >= 1) {
-                    isUpdated = true;
-                }
+        public bool Update(Unit unit) {
+            var existing = _dbContext.Units.Find(unit.Id);
+            if (existing is null) {
+                return false;
             }
-            return isUpdated;
+
+            existing.Name = unit.Name;
+            existing.Points = unit.Points;
+            existing.Image = unit.Image;
+            existing.Category = unit.Category;
+            existing.Rules = unit.Rules;
+
+            // Saving unchanged data is still a successful update.
+            _dbContext.SaveChanges();
+            return true;
         }
-               
-        public bool Delete(Unit e) {
-            bool isDeleted = false;
-            dbContext.Units.Remove(e);
-            if(dbContext.SaveChanges() == 1) {
-                isDeleted = true;
+
+        public bool Delete(int id) {
+            var existing = _dbContext.Units.Find(id);
+            if (existing is null) {
+                return false;
             }
-            return isDeleted;
+
+            _dbContext.Units.Remove(existing);
+            return _dbContext.SaveChanges() == 1;
         }
     }
 }
