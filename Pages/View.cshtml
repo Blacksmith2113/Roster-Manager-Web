@@ -13,8 +13,7 @@
 				<h3>Unit Information</h3>
 				<hr>
 			</div>
-			<!-- Form START -->
-				<div class="row mb-5 gx-5">
+							<div class="row mb-5 gx-5">
 					<!-- Image -->
 					<div class="col-xxl-4">
 						<div class="bg-secondary-soft px-4 py-5 rounded h-100">
@@ -24,17 +23,10 @@
 									<!-- Image -->
 									<div class="square position-relative display-2 mb-3">
 										@{
-											bool hasImage = Model.Unit?.Image != null && Model.Unit.Image.Length > 0;
-											string imageSrc = "#";
-                        
-											if (hasImage)
-											{
-												string base64 = Convert.ToBase64String(Model.Unit.Image);
-												imageSrc = $"data:image/png;base64,{base64}";
-											}
+											string? imageSrc = WebApp.Helpers.ImageHelper.ToDataUrl(Model.Unit.Image);
 										}
 
-										@if (!hasImage)
+										@if (imageSrc is null)
 										{
 											<i class="fas fa-fw fa-user position-absolute top-50 start-50 translate-middle text-secondary"></i>
 										}
@@ -51,7 +43,7 @@
 					<div class="col-xxl-8 mb-5 mb-xxl-0">
 						<div class="bg-secondary-soft px-4 py-5 rounded  h-100">
 							<div class="row g-3">
-								<h4 class="mb-4 mt-0">Unit Informations</h4>
+								<h4 class="mb-4 mt-0">Unit Information</h4>
 								<!-- Name -->
 								<div class="col-md-6">
 									<label class="form-label">Name</label>
@@ -71,16 +63,7 @@
 								<div class="col-md-6">
 									<label class="form-label">Additional Rules</label>
 									<p class="form-label">
-									@{
-										if(Model.Unit.Rules != null)
-										{
-											@Model.Unit.Rules
-										}
-										else
-										{
-											<span>This unit doesn't have addditional rules</span>
-										}
-									}
+									@(string.IsNullOrWhiteSpace(Model.Unit.Rules) ? "This unit doesn't have additional rules." : Model.Unit.Rules)
 										</p>
 								</div>
 							</div> <!-- Row END -->

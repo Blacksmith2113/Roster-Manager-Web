@@ -1,12 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using WebApp.Repositories;
 
 namespace WebApp.Model {
-    public class AppDbContext : DbContext{
-        public DbSet<Unit> Units { get; set; }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
-            optionsBuilder.UseSqlite(UnitRepository.connectionString);
+    public class AppDbContext : DbContext {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {
         }
+
+        public DbSet<Unit> Units => Set<Unit>();
     }
 }

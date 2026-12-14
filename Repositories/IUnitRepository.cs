@@ -1,16 +1,12 @@
-﻿using System.Numerics;
-using WebApp.Model;
+﻿using WebApp.Model;
 
 namespace WebApp.Repositories {
     public interface IUnitRepository {
-        bool Create(Unit e);
-        // ReadAll
+        bool Create(Unit unit);
         List<Unit> ReadAll();
-        // Read
-        Unit Read(int id);
-        // Update
-        bool Update(Unit e);
-        // Delete
-        bool Delete(Unit e);
+        /// <returns>The unit, or null when no unit has this id.</returns>
+        Unit? Read(int id);
+        bool Update(Unit unit);
+        bool Delete(int id);
     }
 }

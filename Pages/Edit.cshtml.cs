@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WebApp.Helpers;
 using WebApp.Model;
 using WebApp.Repositories;
-using Microsoft.AspNetCore.Components.Web.Virtualization;
-
 
 namespace WebApp.Pages
 {
@@ -16,27 +15,61 @@ namespace WebApp.Pages
         }
 
         [BindProperty]
-        public Unit Unit { get; set; }
+        public Unit Unit { get; set; } = new();
 
         [BindProperty]
         public IFormFile? ImageFile { get; set; }
 
-        public void OnGet(int id)
+        /// <summary>Set by the "Remove" button to delete the current picture.</summary>
+        [BindProperty]
+        public bool RemoveImage { get; set; }
+
+        public IActionResult OnGet(int id)
         {
-            Unit = _unitRepository.Read(id);
+            var unit = _unitRepository.Read(id);
+            if (unit is null)
+            {
+                return NotFound();
+            }
+
+            Unit = unit;
+            return Page();
         }
 
         public IActionResult OnPost()
         {
+            var existing = _unitRepository.Read(Unit.Id);
+            if (existing is null)
+            {
+                return NotFound();
+            }
+
             if (ImageFile is not null)
             {
-                using MemoryStream ms = new MemoryStream();
-                ImageFile.CopyTo(ms);
-                Unit.Image = ms.ToArray();
+                string? imageError = ImageHelper.Validate(ImageFile);
+                if (imageError is not null)
+                {
+                    ModelState.AddModelError(nameof(ImageFile), imageError);
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                // Show the picture that is saved, so it doesn't disappear from the form.
+                Unit.Image = existing.Image;
+                return Page();
+            }
+
+            if (ImageFile is not null)
+            {
+                Unit.Image = ImageHelper.ToBytes(ImageFile);
+            }
+            else if (RemoveImage)
+            {
+                Unit.Image = null;
             }
             else
-            { 
-                var existing = _unitRepository.Read(Unit.Id);
+            {
                 Unit.Image = existing.Image;
             }
 
@@ -44,10 +77,9 @@ namespace WebApp.Pages
             {
                 return RedirectToPage("/UnitList");
             }
-            else
-            {
-                return Page();
-            }
+
+            ModelState.AddModelError(string.Empty, "The unit could not be saved. Try again.");
+            return Page();
         }
     }
 }

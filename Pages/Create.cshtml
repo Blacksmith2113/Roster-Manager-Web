@@ -15,6 +15,7 @@
 			</div>
 			<!-- Form START -->
 			<form method="post" enctype="multipart/form-data" class="file-upload">
+				<div asp-validation-summary="ModelOnly" class="text-danger"></div>
 				<div class="row mb-5 gx-5">
 					<!-- Upload Image -->
 					<div class="col-xxl-4">
@@ -28,9 +29,10 @@
 										<img id="imagePreview" src="#" alt="Unit Preview" class="img-fluid w-100 h-100" style="object-fit: cover; display: none;"/>
 									</div>
 									<!-- Button -->
-									<input type="file" id="customFile" asp-for="ImageFile" hidden="">
+									<input type="file" id="customFile" asp-for="ImageFile" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
 									<label class="btn btn-info btn-block " for="customFile">Upload</label>
-									<button type="button" id="removeBtn" class="btn btn-danger">Remove</button>
+									<button id="removeBtn" type="button" class="btn btn-danger">Remove</button>
+									<div><span asp-validation-for="ImageFile" class="text-danger"></span></div>
 								</div>
 							</div>
 						</div>
@@ -43,28 +45,32 @@
 								<!-- Name -->
 								<div class="col-md-6">
 									<label class="form-label">Name</label>
-									<input type="text" asp-for="Unit.Name" class="form-control" placeholder="" aria-label="First name">
+									<input type="text" asp-for="Unit.Name" class="form-control">
+									<span asp-validation-for="Unit.Name" class="text-danger"></span>
 								</div>
 								<!-- Points -->
 								<div class="col-md-6">
 									<label class="form-label">Point Value</label>
-									<input type="text" asp-for="Unit.Points" class="form-control" placeholder="" aria-label="Last name">
+									<input type="number" min="0" asp-for="Unit.Points" class="form-control">
+									<span asp-validation-for="Unit.Points" class="text-danger"></span>
 								</div>
 								<!--Category-->
 								<div class="col-md-6">
 									<label class="form-label">Category</label>
 									<select class="form-select" asp-for="Unit.Category">
-										<option selected disabled value="">Select Category</option>
-										<option value="Character">Character</option>
-										<option value="Battleline">Battleline</option>
-										<option value="Dedicated Transport">Dedicated Transport</option>
-										<option value="Other Datasheets">Other Datasheets</option>
+										<option disabled value="">Select Category</option>
+										@foreach (var category in WebApp.Model.UnitCategories.All)
+										{
+											<option value="@category">@category</option>
+										}
 									</select>
+									<span asp-validation-for="Unit.Category" class="text-danger"></span>
 								</div>
 								<!--Additional Rules-->
 								<div class="col-md-6">
 									<label class="form-label">Additional Rules</label>
 									<textarea asp-for="Unit.Rules" class="form-control" rows="3"></textarea>
+									<span asp-validation-for="Unit.Rules" class="text-danger"></span>
 								</div>
 							</div> <!-- Row END -->
 						</div>
@@ -78,3 +84,7 @@
 		</div>
 	</div>
 	</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

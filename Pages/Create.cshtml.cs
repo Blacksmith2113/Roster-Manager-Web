@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using WebApp.Repositories;
+using WebApp.Helpers;
 using WebApp.Model;
-using Microsoft.AspNetCore.Components.Web.Virtualization;
+using WebApp.Repositories;
 
 namespace WebApp.Pages
 {
@@ -15,7 +15,7 @@ namespace WebApp.Pages
         }
 
         [BindProperty]
-        public Unit Unit { get; set; }
+        public Unit Unit { get; set; } = new();
 
         [BindProperty]
         public IFormFile? ImageFile { get; set; }
@@ -25,18 +25,27 @@ namespace WebApp.Pages
         }
 
         public IActionResult OnPost() {
-            if(ImageFile is not null) {
-                using MemoryStream ms = new MemoryStream();
-                ImageFile.CopyTo(ms);
-                Unit.Image = ms.ToArray();
+            if (ImageFile is not null) {
+                string? imageError = ImageHelper.Validate(ImageFile);
+                if (imageError is not null) {
+                    ModelState.AddModelError(nameof(ImageFile), imageError);
+                }
+            }
+
+            if (!ModelState.IsValid) {
+                return Page();
+            }
+
+            if (ImageFile is not null) {
+                Unit.Image = ImageHelper.ToBytes(ImageFile);
             }
 
             if (_unitRepository.Create(Unit)) {
                 return RedirectToPage("/UnitList");
             }
-            else {
-                return RedirectToPage("/Create");
-            }
+
+            ModelState.AddModelError(string.Empty, "The unit could not be saved. Try again.");
+            return Page();
         }
     }
 }
